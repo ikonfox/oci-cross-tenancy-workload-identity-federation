@@ -1,0 +1,7 @@
+oci_config_profile = "DEFAULT"
+region             = "ap-tokyo-1"
+tenancy_ocid       = "ocid1.tenancy.oc1..xxxxxxxx"
+
+# Target tenancy (known before stack 02 is applied)
+target_tenancy_ocid = "ocid1.tenancy.oc1..xxxxxxxx"
+target_region       = "ap-tokyo-1"

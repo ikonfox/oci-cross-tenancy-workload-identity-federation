@@ -1,0 +1,3 @@
+# Used only for running `terraform plan` locally. Resource Manager gets these values from the stack variables.
+region       = "ap-tokyo-1"
+tenancy_ocid = "ocid1.tenancy.oc1..xxxxxxxx"

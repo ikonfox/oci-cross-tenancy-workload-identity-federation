@@ -1,0 +1,11 @@
+oci_config_profile = "target"
+region             = "ap-tokyo-1"
+tenancy_ocid       = "ocid1.tenancy.oc1..xxxxxxxx"
+
+# From the outputs of stack 01
+source_jwks_url           = "https://idcs-xxxxxxxx.identity.oraclecloud.com/admin/v1/SigningCert/jwk"
+source_workload_client_id = "xxxxxxxx"
+
+# Cross-tenancy reading of the client secret by the function of stack 01
+source_tenancy_ocid       = "ocid1.tenancy.oc1..xxxxxxxx"
+source_dynamic_group_ocid = "ocid1.dynamicgroup.oc1..xxxxxxxx" # Output dynamic_group_ocid of stack 01

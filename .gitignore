@@ -42,3 +42,17 @@ terraform.rc
 # Optional: ignore plan files saved before destroying Terraform configuration
 # Uncomment the line below if you want to ignore planout files.
 # planout
+
+# Keys, tokens, and local OCI configuration
+*.pem
+*.key
+*.token
+security_token*
+.oci/
+
+# Build artifacts (zip files for Resource Manager)
+.build/
+
+# macOS
+.DS_Store
+
