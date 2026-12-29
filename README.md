@@ -31,15 +31,21 @@ See [docs/cross-tenancy-policy-limitation.md](docs/cross-tenancy-policy-limitati
 
 ## Solution
 
-Instead of relying on cross-tenancy policies, this implementation uses **Workload Identity Federation** in OCI Identity Domains:
+### Overview
+
+Instead of relying on cross-tenancy policies, this implementation uses **Workload Identity Federation** in OCI Identity Domains. A function in the source tenancy gets a JWT from a dedicated identity domain, exchanges it at a dedicated identity domain of the target tenancy for a token of the target tenancy, and runs Resource Manager jobs in the target tenancy with that token (steps 1 to 8 in the diagram):
+
+![Architecture: the function of the source tenancy exchanges a JWT for an RPST of the target tenancy and creates IAM resources through Resource Manager](docs/images/architecture.png)
+
+### How It Works
 
 1. A workload on the source side obtains a token (JWT) from a trusted identity provider.
 2. The token is exchanged at the target tenancy's Identity Domain for a **Resource Principal Session Token (RPST)**: an ephemeral principal of the target tenancy, created at the exchange, with no standing user.
 3. The workload calls the target tenancy with that token, and manages IAM resources **as a principal of the target tenancy**, with permissions granted by ordinary (non-cross-tenancy) IAM policies.
 
-In this implementation, a function in the source tenancy gets the JWT from a dedicated identity domain, exchanges it at a dedicated identity domain of the target tenancy, and runs Resource Manager jobs in the target tenancy as the ephemeral principal. The jobs created a compartment, a group, and a policy, which all fail through cross-tenancy policies: see the [results](stacks/03-cross-tenancy-iam-resources/#results).
+In the test, the Resource Manager jobs created a compartment, a group, and a policy in the target tenancy, which all fail through cross-tenancy policies: see the [results](stacks/03-cross-tenancy-iam-resources/#results).
 
-See [docs/architecture.md](docs/architecture.md) for the diagram, the components, and the token flow.
+See [docs/architecture.md](docs/architecture.md) for the components and the token flow in detail.
 
 ## Repository Structure
 
