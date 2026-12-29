@@ -1,59 +1,10 @@
 # Troubleshooting
 
-## 404-NotAuthorizedOrNotFound when creating IAM resources in another tenancy
-
-### Symptom
-
-Creating IAM resources (compartments, groups, dynamic groups, policies, users) in another tenancy fails, even though cross-tenancy policies are in place and other resources in the same tenancy are created without problems.
-
-```
-Error: 404-NotAuthorizedOrNotFound, Authorization failed or requested resource not found.
-Suggestion: Either the resource has been deleted or service Identity Group need policy to access this resource.
-Request Target: POST https://identity.ap-tokyo-1.oci.oraclecloud.com/20160918/groups
-Operation Name: CreateGroup
-```
-
-### Cause
-
-IAM resources cannot be created through cross-tenancy policies, even the broadest ones. The error message is misleading: OCI returns `404` instead of `403` for authorization failures, and the suggestion points to a missing policy. Adding or broadening policies does not help.
-
-See [cross-tenancy-policy-limitation.md](cross-tenancy-policy-limitation.md#test-c-broad-test-of-resource-types) for which resource types are affected (including network sources, identity domains, and the identity domains API, which returns `401`).
-
-### Fix
-
-Authenticate as a principal of the target tenancy instead of relying on cross-tenancy policies. This repository uses Workload Identity Federation for that: see the [README](../README.md#solution).
-
-## Terraform data sources for IAM in another tenancy return nothing
-
-### Symptom
-
-Data sources such as `oci_identity_users`, `oci_identity_groups`, `oci_identity_dynamic_groups`, `oci_identity_policies`, and `oci_identity_domains`, pointed at another tenancy, return empty lists. Terraform shows no error, and the plan or the apply job succeeds.
-
-### Cause
-
-The list APIs fail with `404-NotAuthorizedOrNotFound` across tenancies (this is recorded in the Audit logs of the target tenancy), and the OCI Terraform provider treats the 404 of a list call as "no results". Listing compartments, availability domains, and tag namespaces works across tenancies.
-
-### Fix
-
-Do not rely on these data sources across tenancies, and check the Audit logs of the target tenancy when a list is unexpectedly empty. To read IAM information of the target tenancy, authenticate as a principal of the target tenancy.
-
-## 404-NotAuthorizedOrNotFound when launching a compute instance in another tenancy
-
-### Symptom
-
-`LaunchInstance` fails with `404-NotAuthorizedOrNotFound` across tenancies, even though other resources in the same compartment (including the subnet that the instance uses, container instances, and OKE clusters) are created without problems. The same launch succeeds when run by the target tenancy administrator.
-
-### Cause
-
-Not identified. The Audit logs of the target tenancy record only `LaunchInstance` with 404. One possible cause is the platform image, which is not a resource of the target tenancy.
-
-If the shape is an Always Free shape, also check the service limits: a child tenancy in an organization may have no Always Free limits (`vm-standard-e2-1-micro-count` and `adb-free-count` were 0 in the test). In the test, a paid shape failed in the same way.
-
-### Fix
-
-None found yet. Launch instances as a principal of the target tenancy.
+Problems that you may meet when you apply, change, or destroy the stacks of this repository, observed between 2026-12-26 and 2026-12-29. OCI may change this behavior with later updates.
 
 ## Code-only function does not start on GENERIC_ARM (503 Timed out - server too busy)
+
+Observed between 2026-12-27 and 2026-12-28 (the tests in [cross-tenancy-policy-limitation.md](cross-tenancy-policy-limitation.md)). This may be fixed by a later update of OCI Functions.
 
 ### Symptom
 
@@ -84,20 +35,6 @@ Public access to the signing certificate is disabled by default.
 ### Fix
 
 Enable it for the source domain (`signing_cert_public_access = true` of `oci_identity_domains_setting`, or **Configure client access** in the domain settings of the console). The settings resource replaces all settings of the domain: use it only for a domain that you create for this purpose, as stack 01 does.
-
-## OCI CLI fails with "DecodeError: Invalid crypto padding" with a security token
-
-### Symptom
-
-Every OCI CLI command with `--auth security_token` fails with `DecodeError: Invalid crypto padding`.
-
-### Cause
-
-The token file ends with a newline (for example, written with `jq -r`). The OCI CLI reads the file as is, and the newline becomes part of the token signature.
-
-### Fix
-
-Write the token without a trailing newline (for example, `jq -j`).
 
 ## The plan always shows changes for identity domain resources
 

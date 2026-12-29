@@ -9,7 +9,7 @@ A Terraform reference implementation for managing IAM resources (users, groups, 
 
 In a multi-tenancy OCI setup, a principal in one tenancy (the **source tenancy**) can operate resources in another tenancy (the **target tenancy**) through cross-tenancy policies (`Define` / `Endorse` / `Admit` statements).
 
-However, **IAM resources cannot be created through cross-tenancy policies.** Creating compartments, groups, dynamic groups, policies, or users in the target tenancy from the source tenancy fails, while other resources such as VCNs and buckets are created without problems.
+However, **IAM resources cannot be created through cross-tenancy policies** (tested on 2026-12-27 and 2026-12-28; OCI may change this behavior). Creating compartments, groups, dynamic groups, policies, or users in the target tenancy from the source tenancy fails, while other resources such as VCNs and buckets are created without problems.
 
 In the test, with the broadest cross-tenancy policies (`Endorse any-user to manage all-resources` and `Admit any-user ... to manage all-resources in tenancy`), one Terraform apply run by Resource Manager in the source tenancy gave:
 
@@ -23,7 +23,7 @@ In the test, with the broadest cross-tenancy policies (`Endorse any-user to mana
 | Policy | `404-NotAuthorizedOrNotFound` |
 | User | `404-NotAuthorizedOrNotFound` |
 
-The error is misleading: it suggests that a policy is missing, but no policy can grant this permission across tenancies (see [troubleshooting](docs/troubleshooting.md#404-notauthorizedornotfound-when-creating-iam-resources-in-another-tenancy) for the error message).
+The error is misleading: it suggests that a policy is missing, but no policy can grant this permission across tenancies (see [the error message](docs/cross-tenancy-policy-limitation.md#test-a-jobs-run-by-a-user)).
 
 The result is the same whether the job is run by a user or by a function with its resource principal, and whether the stack is in the source or the target tenancy: Resource Manager runs the job with the permissions of the principal that created it, and that principal cannot create IAM resources in the other tenancy.
 
@@ -51,7 +51,7 @@ See [docs/architecture.md](docs/architecture.md) for the components and the toke
 
 ```
 .
-├── docs/                 # Cross-tenancy policy limitation, architecture, troubleshooting
+├── docs/                 # Architecture, cross-tenancy policy limitation, troubleshooting
 └── stacks/               # Root modules, applied in numbered order
     ├── 01-source-tenancy-setup/
     ├── 02-target-tenancy-bootstrap/
@@ -94,6 +94,8 @@ This implementation lets a workload outside the target tenancy act as an ephemer
 
 ## Tested Environment
 
+The behavior described in this repository was observed in this environment between 2026-12-27 and 2026-12-29. OCI may change it with later updates: if you find a difference, please open an issue.
+
 | Component | Version |
 |---|---|
 | Terraform | 1.15.7 (local, stacks 01 and 02), 1.5.x (Resource Manager, stack 03) |
@@ -101,7 +103,7 @@ This implementation lets a workload outside the target tenancy act as an ephemer
 | OCI CLI | 3.89.0 |
 | Functions runtime | `python312.ol9`, `GENERIC_X86`, with the OCI Python SDK 2.195.1 bundled |
 | Region | ap-tokyo-1 (source and target tenancies in one organization) |
-| Date | 2026-12-29 |
+| Dates | 2026-12-27 to 2026-12-29 |
 
 ## References
 

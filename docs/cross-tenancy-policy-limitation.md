@@ -182,7 +182,7 @@ VCN, subnet, internet gateway, NSG, DRG, reserved public IP, block volume, log g
 | Autonomous Database | Created (paid configuration: 2 ECPUs, 20 GB). The Always Free configuration failed with `400-QuotaExceeded` (`adb-free-count`), because the child tenancy had no Always Free limits |
 | **Compute instance** | **`404-NotAuthorizedOrNotFound` (LaunchInstance)**, with the Always Free shape and with a paid shape (`VM.Standard.E4.Flex`) |
 
-The child tenancy administrator launched an instance with the same shape, subnet, and platform image without problems, so the failure happens only across tenancies. The calls before `LaunchInstance` (such as `ListImages` and reading the subnet) succeeded. See [troubleshooting](troubleshooting.md#404-notauthorizedornotfound-when-launching-a-compute-instance-in-another-tenancy) for the possible causes.
+The child tenancy administrator launched an instance with the same shape, subnet, and platform image without problems, so the failure happens only across tenancies. The calls before `LaunchInstance` (such as `ListImages` and reading the subnet) succeeded. The cause is not identified. One possible cause is the platform image, which is not a resource of the child tenancy. A paid shape failed in the same way as the Always Free shape, so the service limits of the child tenancy (it had no Always Free limits) are not the cause.
 
 **Group C: all created**
 
@@ -206,7 +206,7 @@ The child tenancy administrator launched an instance with the same shape, subnet
 | Policies | **404** (ListPolicies) | **Empty, without an error** |
 | Identity domains | **404** (ListDomains) | **Empty, without an error** |
 
-The API results are from the Audit logs of the child tenancy. The child tenancy has users, groups, policies, and an identity domain, but the data sources returned nothing and the job succeeded. See [troubleshooting](troubleshooting.md#terraform-data-sources-for-iam-in-another-tenancy-return-nothing).
+The API results are from the Audit logs of the child tenancy. The child tenancy has users, groups, policies, and an identity domain, but the data sources returned nothing and the job succeeded. The OCI Terraform provider treats the 404 of a list call as "no results": do not rely on these data sources across tenancies, and check the Audit logs of the target tenancy when a list is unexpectedly empty.
 
 **Group E: none created**
 

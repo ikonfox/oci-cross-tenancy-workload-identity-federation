@@ -68,9 +68,11 @@ The function exchanges a new token on every invocation.
 | Tenancy | — | The target tenancy |
 | Lifetime | 300 seconds | 20 minutes by default (`rpst_exp`, in minutes, at most 720) |
 
-The claims of both tokens, as measured, are in the [results of stack 02](../stacks/02-target-tenancy-bootstrap/#results).
+The values are as measured on 2026-12-29 and may change with later updates of OCI. The claims of both tokens are in the [results of stack 02](../stacks/02-target-tenancy-bootstrap/#results).
 
 ### Audit logs of the target tenancy
+
+As observed on 2026-12-29:
 
 | Operation | Principal |
 |---|---|
